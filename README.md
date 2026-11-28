@@ -1,12 +1,21 @@
 # Riftcheck
 
-[![Open the interactive trace viewer](https://img.shields.io/badge/demo-interactive_trace_viewer-28665C)](https://riftcheck.ai/viewer.html) [![PyPI version](https://img.shields.io/pypi/v/riftcheck.svg)](https://pypi.org/project/riftcheck/)
+[![Open the interactive trace viewer](https://img.shields.io/badge/demo-interactive_trace_viewer-28665C)](https://riftcheck.ai/viewer.html) [![PyPI version](https://img.shields.io/pypi/v/riftcheck.svg)](https://pypi.org/project/riftcheck/) [![Installed wheel on macOS](https://github.com/khandeparkaranmol-beep/riftcheck/actions/workflows/wheel-smoke.yml/badge.svg?branch=main)](https://github.com/khandeparkaranmol-beep/riftcheck/actions/workflows/wheel-smoke.yml)
 
 Riftcheck tests what happens when AI agents work together. Inject faults into a conversation, run 16 behavioral checks, and replay the messages behind a failed check.
 
 **[Replay a five-agent procurement negotiation](https://riftcheck.ai/viewer.html)** or [read the guide](https://riftcheck.ai/). The demo opens in your browser and needs no API key.
 
-The published macOS ARM64 wheel for Python 3.12 in v1.0.2 omits adapter modules used by the negotiation example. Use the browser demo to explore a run, or work from the source checkout for this version.
+The published macOS ARM64 wheel for Python 3.12 in v1.0.2 omits adapter modules used by the negotiation example. The fix is on main. The [macOS clean-install check](https://github.com/khandeparkaranmol-beep/riftcheck/actions/runs/46102149120) built the wheel with Python 3.12, imported the adapters, passed the clean negotiation, and detected the intentional leak. To run the corrected version locally:
+
+```sh
+git clone https://github.com/khandeparkaranmol-beep/riftcheck.git
+cd riftcheck
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+riftcheck run examples/negotiation/scenario_clean.yaml --runs 1
+```
 
 ## Run a scenario
 
