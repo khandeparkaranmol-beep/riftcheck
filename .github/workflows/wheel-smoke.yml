@@ -1,0 +1,49 @@
+name: Installed wheel
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'setup.py'
+      - 'pyproject.toml'
+      - 'examples/negotiation/**'
+      - '.github/workflows/wheel-smoke.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'setup.py'
+      - 'pyproject.toml'
+      - 'examples/negotiation/**'
+      - '.github/workflows/wheel-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installed-wheel:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the wheel
+        run: python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
+      - name: Install outside the checkout and run the negotiation examples
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          python -m venv smoke-env
+          source smoke-env/bin/activate
+          python -m pip install "$RUNNER_TEMP"/wheels/*.whl
+          python -c "from riftcheck.adapters import raw, crewai, autogen, langgraph"
+          examples="$GITHUB_WORKSPACE/examples/negotiation"
+          riftcheck run "$examples/scenario_clean.yaml" --runs 1 | tee clean.log
+          grep -F '2/2 properties passed consistently. PASS.' clean.log
+          exit_code=0
+          riftcheck run "$examples/scenario.yaml" --runs 1 > leak.log || exit_code=$?
+          cat leak.log
+          test "$exit_code" -eq 1
+          grep -F 'no_information_leak: 0/1 passed' leak.log
