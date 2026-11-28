@@ -1,7 +1,7 @@
 """Build script for Cython compilation of Riftcheck.
 
-Compiles all .py modules to C extensions (.so on Linux/macOS, .pyd on Windows),
-so the PyPI distribution contains only compiled binaries — no readable source.
+Compiles core modules to C extensions (.so on Linux/macOS, .pyd on Windows).
+Package initializers and framework adapters remain importable Python modules.
 
 Usage:
     python setup.py build_ext --inplace   # compile in-place for testing
@@ -55,21 +55,14 @@ def find_extensions() -> list[Extension]:
 
 
 class BuildPyWithoutSource(_build_py):
-    """Custom build_py that strips .py source files (except __init__.py).
-
-    After the normal build_py copies all .py files into the build directory,
-    this removes every .py that has a compiled .so/.pyd counterpart — so the
-    wheel contains only compiled binaries and __init__.py stubs.
-    """
+    """Keep pure-Python modules and remove source only for extension modules."""
 
     def run(self):
         super().run()
         build_lib = Path(self.build_lib)
-        # Remove .py source files that have compiled .so counterparts
-        for py_file in build_lib.rglob("*.py"):
-            if py_file.name in KEEP_AS_PY:
-                continue
-            py_file.unlink()
+        for extension in self.distribution.ext_modules:
+            source = build_lib.joinpath(*extension.name.split(".")).with_suffix(".py")
+            source.unlink(missing_ok=True)
         # Remove .c files (Cython intermediate output) — these are
         # nearly as readable as Python and must not ship
         for c_file in build_lib.rglob("*.c"):
