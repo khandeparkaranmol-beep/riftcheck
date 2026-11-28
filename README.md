@@ -1,16 +1,14 @@
 # Riftcheck
 
-**Test multi-agent AI systems before they hit production.**
+[![Open the interactive trace viewer](https://img.shields.io/badge/demo-interactive_trace_viewer-28665C)](https://riftcheck.ai/viewer.html) [![PyPI version](https://img.shields.io/pypi/v/riftcheck.svg)](https://pypi.org/project/riftcheck/)
 
-Riftcheck catches the bugs that only exist when AI agents talk to each other — deadlocks, information leaks, coordination failures, and role violations. Point it at your existing codebase, and it generates adversarial test scenarios, runs them multiple times, and reports pass rates with statistical confidence intervals.
+Riftcheck tests what happens when AI agents work together. Inject faults into a conversation, run 16 behavioral checks, and replay the messages behind a failed check.
 
-```bash
-pip install riftcheck
-```
+**[Replay a five-agent procurement negotiation](https://riftcheck.ai/viewer.html)** or [read the guide](https://riftcheck.ai/). The demo opens in your browser and needs no API key.
 
-**[Full Guide](https://riftcheck.ai/)** · **[Interactive Demo](https://riftcheck.ai/viewer.html)**
+The published macOS ARM64 wheel for Python 3.12 in v1.0.2 omits adapter modules used by the negotiation example. Use the browser demo to explore a run, or work from the source checkout for this version.
 
-## Get Started in 30 Seconds
+## Run a scenario
 
 If you're using **CrewAI**, **LangGraph**, or **AutoGen**, Riftcheck scans your code and generates test scenarios automatically:
 
